@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToolBar?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.web.HTMLEditor?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21.0.2" xmlns:fx="http://javafx.com/fxml/1" 
+            fx:controller="com.example._207103_project.NoteEditorController"
+            prefWidth="900.0" prefHeight="600.0" style="-fx-background-color: #f5f5f5;">
+
+    <top>
+        <VBox>
+            <!-- Header -->
+            <HBox alignment="CENTER_LEFT" spacing="15" style="-fx-background-color: #2196F3; -fx-padding: 15;">
+                <Button fx:id="backBtn" text="← Back" onAction="#onBack" 
+                        style="-fx-background-color: white; -fx-text-fill: #2196F3; -fx-font-size: 14px; -fx-padding: 8 15; -fx-cursor: hand; -fx-background-radius: 5;">
+                    <font>
+                        <Font name="System Bold" size="14.0" />
+                    </font>
+                </Button>
+                
+                <Label text="Note Editor" textFill="white">
+                    <font>
+                        <Font name="System Bold" size="24.0" />
+                    </font>
+                </Label>
+                
+                <HBox HBox.hgrow="ALWAYS" />
+                
+                <Button fx:id="saveBtn" text="💾 Save" onAction="#onSave" 
+                        style="-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 10 20; -fx-cursor: hand; -fx-background-radius: 5;">
+                    <font>
+                        <Font name="System Bold" size="14.0" />
+                    </font>
+                </Button>
+            </HBox>
+            
+
+            <HBox spacing="10" style="-fx-padding: 15; -fx-background-color: white;">
+                <Label text="Title:" style="-fx-font-size: 16px; -fx-font-weight: bold;">
+                    <font>
+                        <Font name="System Bold" size="16.0" />
+                    </font>
+                </Label>
+                <TextField fx:id="titleField" promptText="Enter note title..." 
+                          HBox.hgrow="ALWAYS"
+                          style="-fx-font-size: 16px; -fx-padding: 8; -fx-border-color: #ddd; -fx-border-radius: 5; -fx-background-radius: 5;"/>
+            </HBox>
+        </VBox>
+    </top>
+    
+
+    <center>
+        <VBox spacing="5" style="-fx-padding: 15;">
+            <Label text="Content:" style="-fx-font-size: 14px; -fx-font-weight: bold;">
+                <font>
+                    <Font name="System Bold" size="14.0" />
+                </font>
+            </Label>
+            
+            <HTMLEditor fx:id="contentEditor" VBox.vgrow="ALWAYS"
+                       htmlText="&lt;html&gt;&lt;body&gt;Start writing your note...&lt;/body&gt;&lt;/html&gt;"
+                       style="-fx-border-color: #ddd; -fx-border-radius: 5;"/>
+        </VBox>
+    </center>
+    
+
+    <bottom>
+        <HBox alignment="CENTER_LEFT" spacing="15" style="-fx-background-color: #eeeeee; -fx-padding: 10;">
+            <Label fx:id="statusLabel" text="Ready" style="-fx-font-size: 12px;"/>
+            <HBox HBox.hgrow="ALWAYS" />
+            <Label fx:id="lastSavedLabel" text="" style="-fx-font-size: 12px; -fx-text-fill: #666;"/>
+        </HBox>
+    </bottom>
+    
+</BorderPane>
