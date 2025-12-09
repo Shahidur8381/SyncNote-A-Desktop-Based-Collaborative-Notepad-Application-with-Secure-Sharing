@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21.0.2" xmlns:fx="http://javafx.com/fxml/1" 
+            fx:controller="com.example._207103_project.HomePageController"
+            prefWidth="900.0" prefHeight="600.0" style="-fx-background-color: #f5f5f5;">
+    
+
+    <top>
+        <VBox style="-fx-background-color: #2196F3; -fx-padding: 20;">
+            <HBox alignment="CENTER_LEFT" spacing="20">
+                <Label text="SyncNote" textFill="white">
+                    <font>
+                        <Font name="System Bold" size="32.0" />
+                    </font>
+                </Label>
+                <Label text="Your Interactive Note Taking App" textFill="#E3F2FD">
+                    <font>
+                        <Font size="16.0" />
+                    </font>
+                </Label>
+                <HBox HBox.hgrow="ALWAYS"/>
+                <Label fx:id="welcomeLabel" text="" textFill="white" style="-fx-font-size: 14px;"/>
+                <Button fx:id="logoutBtn" text="Logout" onAction="#onLogout"
+                       style="-fx-background-color: #F44336; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 8 16; -fx-cursor: hand; -fx-background-radius: 5;">
+                    <font>
+                        <Font name="System Bold" size="14.0" />
+                    </font>
+                </Button>
+            </HBox>
+        </VBox>
+    </top>
+    
+
+    <center>
+        <VBox spacing="10" style="-fx-padding: 20;">
+            <HBox alignment="CENTER_LEFT" spacing="15">
+                <Label text="My Notes" style="-fx-font-size: 20px; -fx-font-weight: bold;" />
+                <Button fx:id="newNoteBtn" text="+ New Note" onAction="#onNewNote" 
+                        style="-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 10 20; -fx-cursor: hand; -fx-background-radius: 5;"
+                        onMouseEntered="#onNewNoteBtnHover"
+                        onMouseExited="#onNewNoteBtnExit">
+                    <font>
+                        <Font name="System Bold" size="14.0" />
+                    </font>
+                </Button>
+                <Button fx:id="editNoteBtn" text="✏ Edit" onAction="#onEditNote"
+                        style="-fx-background-color: #FF9800; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 10 20; -fx-cursor: hand; -fx-background-radius: 5;">
+                    <font>
+                        <Font name="System Bold" size="14.0" />
+                    </font>
+                </Button>
+                <Button fx:id="deleteNoteBtn" text="🗑 Delete" onAction="#onDeleteNote"
+                        style="-fx-background-color: #F44336; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 10 20; -fx-cursor: hand; -fx-background-radius: 5;">
+                    <font>
+                        <Font name="System Bold" size="14.0" />
+                    </font>
+                </Button>
+            </HBox>
+            
+            <ListView fx:id="notesListView" VBox.vgrow="ALWAYS" 
+                      style="-fx-background-color: white; -fx-border-color: #ddd; -fx-border-radius: 5; -fx-background-radius: 5;"/>
+        </VBox>
+    </center>
+    
+
+    <bottom>
+        <HBox alignment="CENTER" style="-fx-background-color: #eeeeee; -fx-padding: 10;">
+            <Label text="Total Notes: " style="-fx-font-size: 14px;"/>
+            <Label fx:id="totalNotesLabel" text="0" style="-fx-font-size: 14px; -fx-font-weight: bold;"/>
+        </HBox>
+    </bottom>
+    
+</BorderPane>
