@@ -61,4 +61,16 @@ public class LoginController {
             errorLabel.setText("Failed to navigate to home page");
         }
     }
+
+    @FXML
+    private void onForgotPassword(ActionEvent event) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/ForgotPassword.fxml"));
+            Parent root = loader.load();
+            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+            stage.getScene().setRoot(root);
+        } catch (Exception e) {
+            errorLabel.setText("Failed to load forgot password page");
+        }
+    }
 }

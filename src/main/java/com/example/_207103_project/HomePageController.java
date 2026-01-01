@@ -59,6 +59,17 @@ public class HomePageController {
                 }
             }
         });
+
+        // Add double-click event handler to open note in preview mode
+        notesListView.setOnMouseClicked(event -> {
+            if (event.getClickCount() == 2) {
+                NoteModel selectedNote = notesListView.getSelectionModel().getSelectedItem();
+                if (selectedNote != null) {
+                    openNotePreview(selectedNote, event);
+                }
+            }
+        });
+
         loadNotes();
     }
     private void loadNotes() {
@@ -104,6 +115,19 @@ public class HomePageController {
             stage.getScene().setRoot(root);
         } catch (Exception e) {
             showAlert("Error", "Failed to open note editor: " + e.getMessage());
+        }
+    }
+
+    private void openNotePreview(NoteModel note, MouseEvent event) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/NoteViewer.fxml"));
+            Parent root = loader.load();
+            NoteViewerController controller = loader.getController();
+            controller.setNoteToView(note);
+            Stage stage = (Stage) notesListView.getScene().getWindow();
+            stage.getScene().setRoot(root);
+        } catch (Exception e) {
+            showAlert("Error", "Failed to open note preview: " + e.getMessage());
         }
     }
     @FXML

@@ -69,6 +69,7 @@ public class NoteEditorController {
                     statusLabel.setText("Saved");
                     updateLastSavedLabel(LocalDateTime.now());
                     showSuccessAlert("Success", "Note updated successfully!");
+                    navigateToHomePage(event);
                 } else {
                     showAlert("Error", "Failed to update note!");
                 }
@@ -84,6 +85,7 @@ public class NoteEditorController {
                     statusLabel.setText("Saved");
                     updateLastSavedLabel(LocalDateTime.now());
                     showSuccessAlert("Success", "Note saved successfully!");
+                    navigateToHomePage(event);
                 } else {
                     showAlert("Error", "Failed to save note! Check logs or database for details.");
                 }

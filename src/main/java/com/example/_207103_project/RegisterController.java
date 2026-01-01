@@ -16,6 +16,10 @@ public class RegisterController {
     @FXML
     private PasswordField confirmPasswordField;
     @FXML
+    private ComboBox<String> securityQuestionCombo;
+    @FXML
+    private TextField securityAnswerField;
+    @FXML
     private Label errorLabel;
     @FXML
     private Button registerBtn;
@@ -24,6 +28,15 @@ public class RegisterController {
     public void initialize() {
         dbManager = DatabaseManager.getInstance();
         errorLabel.setText("");
+
+        // Populate security questions
+        securityQuestionCombo.getItems().addAll(
+            "What was the name of your first pet?",
+            "What is your mother's maiden name?",
+            "What city were you born in?",
+            "What was the name of your first school?",
+            "What is your favorite book?"
+        );
     }
     @FXML
     private void onRegister(ActionEvent event) {
@@ -31,8 +44,11 @@ public class RegisterController {
         String email = emailField.getText().trim();
         String password = passwordField.getText();
         String confirmPassword = confirmPasswordField.getText();
+        String securityQuestion = securityQuestionCombo.getValue();
+        String securityAnswer = securityAnswerField.getText().trim();
         errorLabel.setText("");
-        if (username.isEmpty() || email.isEmpty() || password.isEmpty() || confirmPassword.isEmpty()) {
+        if (username.isEmpty() || email.isEmpty() || password.isEmpty() || confirmPassword.isEmpty() ||
+            securityQuestion == null || securityAnswer.isEmpty()) {
             errorLabel.setText("Please fill in all fields");
             return;
         }
@@ -52,6 +68,10 @@ public class RegisterController {
             errorLabel.setText("Passwords do not match");
             return;
         }
+        if (securityAnswer.length() < 2) {
+            errorLabel.setText("Security answer must be at least 2 characters");
+            return;
+        }
         if (dbManager.isUsernameExists(username)) {
             errorLabel.setText("Username already exists");
             return;
@@ -60,7 +80,7 @@ public class RegisterController {
             errorLabel.setText("Email already registered");
             return;
         }
-        int userId = dbManager.registerUser(username, email, password);
+        int userId = dbManager.registerUser(username, email, password, securityQuestion, securityAnswer);
         if (userId > 0) {
             showSuccessAndNavigateToLogin(event);
         } else {

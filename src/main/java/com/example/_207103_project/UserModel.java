@@ -5,6 +5,8 @@ public class UserModel {
     private String username;
     private String email;
     private String passwordHash;
+    private String securityQuestion;
+    private String securityAnswer;
     private LocalDateTime createdAt;
     private LocalDateTime lastLogin;
     public UserModel() {
@@ -51,6 +53,22 @@ public class UserModel {
     }
     public void setLastLogin(LocalDateTime lastLogin) {
         this.lastLogin = lastLogin;
+    }
+
+    public String getSecurityQuestion() {
+        return securityQuestion;
+    }
+
+    public void setSecurityQuestion(String securityQuestion) {
+        this.securityQuestion = securityQuestion;
+    }
+
+    public String getSecurityAnswer() {
+        return securityAnswer;
+    }
+
+    public void setSecurityAnswer(String securityAnswer) {
+        this.securityAnswer = securityAnswer;
     }
 }
 

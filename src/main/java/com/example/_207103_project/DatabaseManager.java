@@ -28,6 +28,8 @@ public class DatabaseManager {
                     username TEXT NOT NULL UNIQUE,
                     email TEXT NOT NULL UNIQUE,
                     password_hash TEXT NOT NULL,
+                    security_question TEXT,
+                    security_answer TEXT,
                     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                     last_login TIMESTAMP
                 )
@@ -88,20 +90,25 @@ public class DatabaseManager {
             // ignore schema verification errors silently
         }
     }
-    public int registerUser(String username, String email, String password) {
+    public int registerUser(String username, String email, String password, String securityQuestion, String securityAnswer) {
         if (username == null || username.trim().isEmpty() ||
             email == null || email.trim().isEmpty() ||
-            password == null || password.trim().isEmpty()) {
+            password == null || password.trim().isEmpty() ||
+            securityQuestion == null || securityQuestion.trim().isEmpty() ||
+            securityAnswer == null || securityAnswer.trim().isEmpty()) {
             return -1;
         }
         String hashedPassword = BCrypt.hashpw(password, BCrypt.gensalt());
-        String insertUser = "INSERT INTO users (username, email, password_hash, created_at) VALUES (?, ?, ?, ?)";
+        String hashedAnswer = BCrypt.hashpw(securityAnswer.toLowerCase().trim(), BCrypt.gensalt());
+        String insertUser = "INSERT INTO users (username, email, password_hash, security_question, security_answer, created_at) VALUES (?, ?, ?, ?, ?, ?)";
         try (Connection conn = DriverManager.getConnection(DB_URL);
              PreparedStatement pstmt = conn.prepareStatement(insertUser, Statement.RETURN_GENERATED_KEYS)) {
             pstmt.setString(1, username.trim());
             pstmt.setString(2, email.trim());
             pstmt.setString(3, hashedPassword);
-            pstmt.setTimestamp(4, Timestamp.valueOf(LocalDateTime.now()));
+            pstmt.setString(4, securityQuestion.trim());
+            pstmt.setString(5, hashedAnswer);
+            pstmt.setTimestamp(6, Timestamp.valueOf(LocalDateTime.now()));
             pstmt.executeUpdate();
             ResultSet rs = pstmt.getGeneratedKeys();
             if (rs.next()) {
@@ -321,6 +328,63 @@ public class DatabaseManager {
         try (Connection conn = DriverManager.getConnection(DB_URL);
              PreparedStatement pstmt = conn.prepareStatement(deleteQuery)) {
             pstmt.setInt(1, noteId);
+            int affectedRows = pstmt.executeUpdate();
+            return affectedRows > 0;
+        } catch (SQLException e) {
+            // silent
+        }
+        return false;
+    }
+
+    public UserModel getUserByUsername(String username) {
+        String query = "SELECT id, username, email, password_hash, security_question, security_answer, created_at, last_login FROM users WHERE username = ?";
+        try (Connection conn = DriverManager.getConnection(DB_URL);
+             PreparedStatement pstmt = conn.prepareStatement(query)) {
+            pstmt.setString(1, username);
+            ResultSet rs = pstmt.executeQuery();
+            if (rs.next()) {
+                UserModel user = new UserModel();
+                user.setId(rs.getInt("id"));
+                user.setUsername(rs.getString("username"));
+                user.setEmail(rs.getString("email"));
+                user.setPasswordHash(rs.getString("password_hash"));
+                user.setSecurityQuestion(rs.getString("security_question"));
+                user.setSecurityAnswer(rs.getString("security_answer"));
+                Timestamp createdTs = rs.getTimestamp("created_at");
+                Timestamp lastLoginTs = rs.getTimestamp("last_login");
+                if (createdTs != null) {
+                    user.setCreatedAt(createdTs.toLocalDateTime());
+                }
+                if (lastLoginTs != null) {
+                    user.setLastLogin(lastLoginTs.toLocalDateTime());
+                }
+                return user;
+            }
+        } catch (SQLException e) {
+            // silent
+        }
+        return null;
+    }
+
+    public boolean verifySecurityAnswer(String username, String answer) {
+        UserModel user = getUserByUsername(username);
+        if (user != null && user.getSecurityAnswer() != null) {
+            return BCrypt.checkpw(answer.toLowerCase().trim(), user.getSecurityAnswer());
+        }
+        return false;
+    }
+
+    public boolean updatePassword(String username, String newPassword) {
+        if (username == null || username.trim().isEmpty() ||
+            newPassword == null || newPassword.trim().isEmpty()) {
+            return false;
+        }
+        String hashedPassword = BCrypt.hashpw(newPassword, BCrypt.gensalt());
+        String updateQuery = "UPDATE users SET password_hash = ? WHERE username = ?";
+        try (Connection conn = DriverManager.getConnection(DB_URL);
+             PreparedStatement pstmt = conn.prepareStatement(updateQuery)) {
+            pstmt.setString(1, hashedPassword);
+            pstmt.setString(2, username.trim());
             int affectedRows = pstmt.executeUpdate();
             return affectedRows > 0;
         } catch (SQLException e) {
