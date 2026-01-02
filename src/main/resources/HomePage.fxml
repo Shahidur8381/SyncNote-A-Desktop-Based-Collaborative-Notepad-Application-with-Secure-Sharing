@@ -64,6 +64,18 @@
                         <Font name="System Bold" size="14.0" />
                     </font>
                 </Button>
+                <Button fx:id="shareNoteBtn" text="🔗 Share" onAction="#onShareNote"
+                        style="-fx-background-color: #2196F3; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 10 20; -fx-cursor: hand; -fx-background-radius: 5;">
+                    <font>
+                        <Font name="System Bold" size="14.0" />
+                    </font>
+                </Button>
+                <Button fx:id="sharedWithMeBtn" text="👥 Shared with Me" onAction="#onSharedWithMe"
+                        style="-fx-background-color: #9C27B0; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 10 20; -fx-cursor: hand; -fx-background-radius: 5;">
+                    <font>
+                        <Font name="System Bold" size="14.0" />
+                    </font>
+                </Button>
             </HBox>
             
             <ListView fx:id="notesListView" VBox.vgrow="ALWAYS" 

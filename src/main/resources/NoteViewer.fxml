@@ -33,6 +33,13 @@
 
                 <HBox HBox.hgrow="ALWAYS" />
 
+                <Button fx:id="shareBtn" text="🔗 Share" onAction="#onShare"
+                        style="-fx-background-color: #2196F3; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 10 20; -fx-cursor: hand; -fx-background-radius: 5;">
+                    <font>
+                        <Font name="System Bold" size="14.0" />
+                    </font>
+                </Button>
+
                 <Button fx:id="editBtn" text="✏️ Edit" onAction="#onEdit"
                         style="-fx-background-color: #FF9800; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 10 20; -fx-cursor: hand; -fx-background-radius: 5;">
                     <font>

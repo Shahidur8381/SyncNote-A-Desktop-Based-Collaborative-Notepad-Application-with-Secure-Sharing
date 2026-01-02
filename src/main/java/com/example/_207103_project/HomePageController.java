@@ -23,6 +23,10 @@ public class HomePageController {
     @FXML
     private Button deleteNoteBtn;
     @FXML
+    private Button shareNoteBtn;
+    @FXML
+    private Button sharedWithMeBtn;
+    @FXML
     private Button logoutBtn;
     @FXML
     private Label welcomeLabel;
@@ -153,6 +157,181 @@ public class HomePageController {
             }
         });
     }
+
+    @FXML
+    private void onShareNote(ActionEvent event) {
+        NoteModel selectedNote = notesListView.getSelectionModel().getSelectedItem();
+        if (selectedNote == null) {
+            showAlert("No Selection", "Please select a note to share.");
+            return;
+        }
+
+        // Create a custom dialog for sharing
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.setTitle("Share Note");
+        dialog.setHeaderText("Share '" + selectedNote.getTitle() + "' with another user");
+
+        // Set the button types
+        ButtonType shareButtonType = new ButtonType("Share", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(shareButtonType, ButtonType.CANCEL);
+
+        // Create the username and permission input fields
+        javafx.scene.layout.GridPane grid = new javafx.scene.layout.GridPane();
+        grid.setHgap(10);
+        grid.setVgap(10);
+        grid.setPadding(new javafx.geometry.Insets(20, 150, 10, 10));
+
+        TextField usernameField = new TextField();
+        usernameField.setPromptText("Username");
+
+        ComboBox<String> permissionCombo = new ComboBox<>();
+        permissionCombo.getItems().addAll("view", "edit");
+        permissionCombo.setValue("view");
+
+        grid.add(new Label("Username:"), 0, 0);
+        grid.add(usernameField, 1, 0);
+        grid.add(new Label("Permission:"), 0, 1);
+        grid.add(permissionCombo, 1, 1);
+
+        dialog.getDialogPane().setContent(grid);
+
+        // Request focus on the username field by default
+        javafx.application.Platform.runLater(() -> usernameField.requestFocus());
+
+        // Show dialog and process result
+        dialog.showAndWait().ifPresent(response -> {
+            if (response == shareButtonType) {
+                String username = usernameField.getText().trim();
+                String permission = permissionCombo.getValue();
+
+                if (username.isEmpty()) {
+                    showAlert("Error", "Please enter a username.");
+                    return;
+                }
+
+                // Get user by username
+                UserModel targetUser = dbManager.getUserByUsername(username);
+                if (targetUser == null) {
+                    showAlert("Error", "User '" + username + "' not found.");
+                    return;
+                }
+
+                // Check if trying to share with self
+                if (targetUser.getId() == sessionManager.getCurrentUserId()) {
+                    showAlert("Error", "You cannot share a note with yourself.");
+                    return;
+                }
+
+                // Share the note
+                boolean shared = dbManager.shareNote(selectedNote.getId(), targetUser.getId(), permission);
+                if (shared) {
+                    showSuccessAlert("Success", "Note shared successfully with " + username + " (" + permission + " permission)");
+                } else {
+                    showAlert("Error", "Failed to share note. Please try again.");
+                }
+            }
+        });
+    }
+
+    @FXML
+    private void onSharedWithMe(ActionEvent event) {
+        try {
+            // Create a custom scene to show shared notes
+            javafx.scene.layout.VBox vbox = new javafx.scene.layout.VBox(10);
+            vbox.setPadding(new javafx.geometry.Insets(20));
+            vbox.setStyle("-fx-background-color: #f5f5f5;");
+
+            // Header
+            javafx.scene.layout.HBox header = new javafx.scene.layout.HBox(15);
+            header.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+            header.setStyle("-fx-background-color: #2196F3; -fx-padding: 15;");
+
+            Button backBtn = new Button("← Back");
+            backBtn.setStyle("-fx-background-color: white; -fx-text-fill: #2196F3; -fx-font-size: 14px; -fx-padding: 8 15; -fx-cursor: hand; -fx-background-radius: 5;");
+            backBtn.setOnAction(e -> {
+                try {
+                    FXMLLoader loader = new FXMLLoader(getClass().getResource("/HomePage.fxml"));
+                    javafx.scene.Parent root = loader.load();
+                    Stage stage = (Stage) ((Node) e.getSource()).getScene().getWindow();
+                    stage.getScene().setRoot(root);
+                } catch (Exception ex) {
+                    showAlert("Error", "Failed to navigate back");
+                }
+            });
+
+            Label titleLabel = new Label("Notes Shared with Me");
+            titleLabel.setStyle("-fx-text-fill: white; -fx-font-size: 24px; -fx-font-weight: bold;");
+
+            header.getChildren().addAll(backBtn, titleLabel);
+
+            // Shared notes list
+            ListView<SharedNoteModel> sharedListView = new ListView<>();
+            sharedListView.setStyle("-fx-background-color: white; -fx-border-color: #ddd; -fx-border-radius: 5; -fx-background-radius: 5;");
+            javafx.scene.layout.VBox.setVgrow(sharedListView, javafx.scene.layout.Priority.ALWAYS);
+
+            sharedListView.setCellFactory(param -> new ListCell<SharedNoteModel>() {
+                @Override
+                protected void updateItem(SharedNoteModel sharedNote, boolean empty) {
+                    super.updateItem(sharedNote, empty);
+                    if (empty || sharedNote == null) {
+                        setText(null);
+                        setGraphic(null);
+                    } else {
+                        String title = sharedNote.getNoteTitle() == null || sharedNote.getNoteTitle().isEmpty() ?
+                                     "Untitled Note" : sharedNote.getNoteTitle();
+                        String preview = sharedNote.getNoteContent() != null && sharedNote.getNoteContent().length() > 50 ?
+                                       sharedNote.getNoteContent().substring(0, 50) + "..." :
+                                       (sharedNote.getNoteContent() != null ? sharedNote.getNoteContent() : "");
+                        String owner = "Shared by: " + sharedNote.getOwnerUsername();
+                        String permission = "Permission: " + sharedNote.getPermission().toUpperCase();
+
+                        setText(title + "\n" + preview + "\n" + owner + " | " + permission);
+                        setStyle("-fx-padding: 10; -fx-border-color: #e0e0e0; -fx-border-width: 0 0 1 0;");
+                    }
+                }
+            });
+
+            // Load shared notes
+            List<SharedNoteModel> sharedNotes = dbManager.getSharedNotesForUser(sessionManager.getCurrentUserId());
+            ObservableList<SharedNoteModel> sharedNotesList = FXCollections.observableArrayList(sharedNotes);
+            sharedListView.setItems(sharedNotesList);
+
+            // Add double-click handler to open shared note
+            sharedListView.setOnMouseClicked(mouseEvent -> {
+                if (mouseEvent.getClickCount() == 2) {
+                    SharedNoteModel selectedShared = sharedListView.getSelectionModel().getSelectedItem();
+                    if (selectedShared != null) {
+                        // Load the actual note
+                        NoteModel note = dbManager.getNoteById(selectedShared.getNoteId());
+                        if (note != null) {
+                            try {
+                                FXMLLoader loader = new FXMLLoader(getClass().getResource("/NoteViewer.fxml"));
+                                javafx.scene.Parent root = loader.load();
+                                NoteViewerController controller = loader.getController();
+                                controller.setNoteToView(note, selectedShared);
+                                Stage stage = (Stage) sharedListView.getScene().getWindow();
+                                stage.getScene().setRoot(root);
+                            } catch (Exception ex) {
+                                showAlert("Error", "Failed to open shared note");
+                            }
+                        }
+                    }
+                }
+            });
+
+            Label infoLabel = new Label("Total shared notes: " + sharedNotes.size());
+            infoLabel.setStyle("-fx-font-size: 14px; -fx-padding: 10;");
+
+            vbox.getChildren().addAll(header, sharedListView, infoLabel);
+
+            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+            stage.getScene().setRoot(vbox);
+
+        } catch (Exception e) {
+            showAlert("Error", "Failed to load shared notes: " + e.getMessage());
+        }
+    }
+
     @FXML
     private void onLogout(ActionEvent event) {
         Alert confirmAlert = new Alert(Alert.AlertType.CONFIRMATION);
