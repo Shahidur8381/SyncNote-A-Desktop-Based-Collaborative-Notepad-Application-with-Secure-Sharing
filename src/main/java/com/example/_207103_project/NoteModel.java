@@ -10,6 +10,8 @@ public class NoteModel {
     private String htmlContent;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private int lastUpdatedBy;
+    private String lastUpdatedByUsername;
 
     public NoteModel() {
         this.title = "";
@@ -84,6 +86,22 @@ public class NoteModel {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public int getLastUpdatedBy() {
+        return lastUpdatedBy;
+    }
+
+    public void setLastUpdatedBy(int lastUpdatedBy) {
+        this.lastUpdatedBy = lastUpdatedBy;
+    }
+
+    public String getLastUpdatedByUsername() {
+        return lastUpdatedByUsername;
+    }
+
+    public void setLastUpdatedByUsername(String lastUpdatedByUsername) {
+        this.lastUpdatedByUsername = lastUpdatedByUsername;
     }
 
     @Override

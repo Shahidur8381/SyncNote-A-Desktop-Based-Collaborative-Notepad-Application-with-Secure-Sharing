@@ -40,6 +40,16 @@ public class DatabaseManager {
                 ResultSet rs = stmt.executeQuery("SELECT user_id FROM notes LIMIT 1");
                 rs.close();
                 // notes table has user_id
+
+                // Check if last_updated_by column exists, if not add it
+                try {
+                    rs = stmt.executeQuery("SELECT last_updated_by FROM notes LIMIT 1");
+                    rs.close();
+                } catch (SQLException e2) {
+                    // Add last_updated_by column
+                    stmt.execute("ALTER TABLE notes ADD COLUMN last_updated_by INTEGER");
+                    stmt.execute("ALTER TABLE notes ADD COLUMN last_updated_by_username TEXT");
+                }
             } catch (SQLException e) {
                 // recreate notes table if missing
                 stmt.execute("DROP TABLE IF EXISTS notes");
@@ -52,6 +62,8 @@ public class DatabaseManager {
                         html_content TEXT,
                         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                        last_updated_by INTEGER,
+                        last_updated_by_username TEXT,
                         FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
                     )
                     """;
@@ -235,7 +247,7 @@ public class DatabaseManager {
     }
     public int saveNote(NoteModel note) {
         // debug prints removed
-        String insertNote = "INSERT INTO notes (user_id, title, content, html_content, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)";
+        String insertNote = "INSERT INTO notes (user_id, title, content, html_content, created_at, updated_at, last_updated_by, last_updated_by_username) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = DriverManager.getConnection(DB_URL);
              PreparedStatement pstmt = conn.prepareStatement(insertNote, Statement.RETURN_GENERATED_KEYS)) {
@@ -246,6 +258,11 @@ public class DatabaseManager {
             pstmt.setString(4, note.getHtmlContent());
             pstmt.setTimestamp(5, Timestamp.valueOf(note.getCreatedAt()));
             pstmt.setTimestamp(6, Timestamp.valueOf(note.getUpdatedAt()));
+            pstmt.setInt(7, note.getUserId());
+
+            // Get username for the creator
+            UserModel user = getUserById(note.getUserId());
+            pstmt.setString(8, user != null ? user.getUsername() : null);
 
             int rowsAffected = pstmt.executeUpdate();
 
@@ -269,7 +286,7 @@ public class DatabaseManager {
     }
     public List<NoteModel> getAllNotesForUser(int userId) {
         List<NoteModel> noteList = new ArrayList<>();
-        String query = "SELECT id, user_id, title, content, html_content, created_at, updated_at FROM notes WHERE user_id = ? ORDER BY updated_at DESC";
+        String query = "SELECT id, user_id, title, content, html_content, created_at, updated_at, last_updated_by, last_updated_by_username FROM notes WHERE user_id = ? ORDER BY updated_at DESC";
         try (Connection conn = DriverManager.getConnection(DB_URL);
              PreparedStatement pstmt = conn.prepareStatement(query)) {
             pstmt.setInt(1, userId);
@@ -281,6 +298,7 @@ public class DatabaseManager {
                 note.setTitle(rs.getString("title"));
                 note.setContent(rs.getString("content"));
                 note.setHtmlContent(rs.getString("html_content"));
+
                 Timestamp createdTs = rs.getTimestamp("created_at");
                 Timestamp updatedTs = rs.getTimestamp("updated_at");
                 if (createdTs != null) {
@@ -289,6 +307,10 @@ public class DatabaseManager {
                 if (updatedTs != null) {
                     note.setUpdatedAt(updatedTs.toLocalDateTime());
                 }
+
+                note.setLastUpdatedBy(rs.getInt("last_updated_by"));
+                note.setLastUpdatedByUsername(rs.getString("last_updated_by_username"));
+
                 noteList.add(note);
             }
         } catch (SQLException e) {
@@ -297,7 +319,7 @@ public class DatabaseManager {
         return noteList;
     }
     public NoteModel getNoteById(int id) {
-        String query = "SELECT id, user_id, title, content, html_content, created_at, updated_at FROM notes WHERE id = ?";
+        String query = "SELECT id, user_id, title, content, html_content, created_at, updated_at, last_updated_by, last_updated_by_username FROM notes WHERE id = ?";
         try (Connection conn = DriverManager.getConnection(DB_URL);
              PreparedStatement pstmt = conn.prepareStatement(query)) {
             pstmt.setInt(1, id);
@@ -309,6 +331,7 @@ public class DatabaseManager {
                 note.setTitle(rs.getString("title"));
                 note.setContent(rs.getString("content"));
                 note.setHtmlContent(rs.getString("html_content"));
+
                 Timestamp createdTs = rs.getTimestamp("created_at");
                 Timestamp updatedTs = rs.getTimestamp("updated_at");
                 if (createdTs != null) {
@@ -317,6 +340,10 @@ public class DatabaseManager {
                 if (updatedTs != null) {
                     note.setUpdatedAt(updatedTs.toLocalDateTime());
                 }
+
+                note.setLastUpdatedBy(rs.getInt("last_updated_by"));
+                note.setLastUpdatedByUsername(rs.getString("last_updated_by_username"));
+
                 return note;
             }
         } catch (SQLException e) {
@@ -333,6 +360,29 @@ public class DatabaseManager {
             pstmt.setString(3, note.getHtmlContent());
             pstmt.setTimestamp(4, Timestamp.valueOf(LocalDateTime.now()));
             pstmt.setInt(5, note.getId());
+            int affectedRows = pstmt.executeUpdate();
+            return affectedRows > 0;
+        } catch (SQLException e) {
+            // silent
+        }
+        return false;
+    }
+
+    public boolean updateNote(NoteModel note, int updatedByUserId) {
+        String updateQuery = "UPDATE notes SET title = ?, content = ?, html_content = ?, updated_at = ?, last_updated_by = ?, last_updated_by_username = ? WHERE id = ?";
+        try (Connection conn = DriverManager.getConnection(DB_URL);
+             PreparedStatement pstmt = conn.prepareStatement(updateQuery)) {
+            pstmt.setString(1, note.getTitle());
+            pstmt.setString(2, note.getContent());
+            pstmt.setString(3, note.getHtmlContent());
+            pstmt.setTimestamp(4, Timestamp.valueOf(LocalDateTime.now()));
+            pstmt.setInt(5, updatedByUserId);
+
+            // Get username for the updater
+            UserModel user = getUserById(updatedByUserId);
+            pstmt.setString(6, user != null ? user.getUsername() : null);
+
+            pstmt.setInt(7, note.getId());
             int affectedRows = pstmt.executeUpdate();
             return affectedRows > 0;
         } catch (SQLException e) {
