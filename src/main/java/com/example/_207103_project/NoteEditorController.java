@@ -64,7 +64,7 @@ public class NoteEditorController {
                 currentNote.setTitle(title);
                 currentNote.setContent(plainContent);
                 currentNote.setHtmlContent(htmlContent);
-                boolean updated = dbManager.updateNote(currentNote);
+                boolean updated = dbManager.updateNote(currentNote, currentUserId);
                 if (updated) {
                     statusLabel.setText("Saved");
                     updateLastSavedLabel(LocalDateTime.now());
