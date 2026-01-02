@@ -58,6 +58,23 @@ public class DatabaseManager {
                 stmt.execute(createNotesTable);
             }
 
+            // Create shared_notes table
+            String createSharedNotesTable = """
+                CREATE TABLE IF NOT EXISTS shared_notes (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    note_id INTEGER NOT NULL,
+                    owner_id INTEGER NOT NULL,
+                    shared_with_user_id INTEGER NOT NULL,
+                    permission TEXT NOT NULL CHECK(permission IN ('view', 'edit')),
+                    shared_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    FOREIGN KEY (note_id) REFERENCES notes(id) ON DELETE CASCADE,
+                    FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE,
+                    FOREIGN KEY (shared_with_user_id) REFERENCES users(id) ON DELETE CASCADE,
+                    UNIQUE(note_id, shared_with_user_id)
+                )
+                """;
+            stmt.execute(createSharedNotesTable);
+
             verifySchema(conn);
 
         } catch (SQLException e) {
@@ -391,5 +408,152 @@ public class DatabaseManager {
             // silent
         }
         return false;
+    }
+
+    // Shared Notes Methods
+    public boolean shareNote(int noteId, int sharedWithUserId, String permission) {
+        // Get the note to verify owner
+        NoteModel note = getNoteById(noteId);
+        if (note == null) {
+            return false;
+        }
+
+        String insertShare = "INSERT OR REPLACE INTO shared_notes (note_id, owner_id, shared_with_user_id, permission, shared_at) VALUES (?, ?, ?, ?, ?)";
+        try (Connection conn = DriverManager.getConnection(DB_URL);
+             PreparedStatement pstmt = conn.prepareStatement(insertShare)) {
+            pstmt.setInt(1, noteId);
+            pstmt.setInt(2, note.getUserId());
+            pstmt.setInt(3, sharedWithUserId);
+            pstmt.setString(4, permission);
+            pstmt.setTimestamp(5, Timestamp.valueOf(LocalDateTime.now()));
+            int rowsAffected = pstmt.executeUpdate();
+            return rowsAffected > 0;
+        } catch (SQLException e) {
+            // silent
+        }
+        return false;
+    }
+
+    public List<SharedNoteModel> getSharedNotesForUser(int userId) {
+        List<SharedNoteModel> sharedNotes = new ArrayList<>();
+        String query = """
+            SELECT sn.id, sn.note_id, sn.owner_id, sn.shared_with_user_id, sn.permission, sn.shared_at,
+                   n.title, n.content, u.username as owner_username
+            FROM shared_notes sn
+            JOIN notes n ON sn.note_id = n.id
+            JOIN users u ON sn.owner_id = u.id
+            WHERE sn.shared_with_user_id = ?
+            ORDER BY sn.shared_at DESC
+            """;
+
+        try (Connection conn = DriverManager.getConnection(DB_URL);
+             PreparedStatement pstmt = conn.prepareStatement(query)) {
+            pstmt.setInt(1, userId);
+            ResultSet rs = pstmt.executeQuery();
+
+            while (rs.next()) {
+                SharedNoteModel sharedNote = new SharedNoteModel();
+                sharedNote.setId(rs.getInt("id"));
+                sharedNote.setNoteId(rs.getInt("note_id"));
+                sharedNote.setOwnerId(rs.getInt("owner_id"));
+                sharedNote.setSharedWithUserId(rs.getInt("shared_with_user_id"));
+                sharedNote.setPermission(rs.getString("permission"));
+
+                Timestamp sharedAtTs = rs.getTimestamp("shared_at");
+                if (sharedAtTs != null) {
+                    sharedNote.setSharedAt(sharedAtTs.toLocalDateTime());
+                }
+
+                sharedNote.setNoteTitle(rs.getString("title"));
+                sharedNote.setNoteContent(rs.getString("content"));
+                sharedNote.setOwnerUsername(rs.getString("owner_username"));
+
+                sharedNotes.add(sharedNote);
+            }
+        } catch (SQLException e) {
+            // silent
+        }
+        return sharedNotes;
+    }
+
+    public SharedNoteModel getSharedNotePermission(int noteId, int userId) {
+        String query = "SELECT id, note_id, owner_id, shared_with_user_id, permission, shared_at FROM shared_notes WHERE note_id = ? AND shared_with_user_id = ?";
+        try (Connection conn = DriverManager.getConnection(DB_URL);
+             PreparedStatement pstmt = conn.prepareStatement(query)) {
+            pstmt.setInt(1, noteId);
+            pstmt.setInt(2, userId);
+            ResultSet rs = pstmt.executeQuery();
+
+            if (rs.next()) {
+                SharedNoteModel sharedNote = new SharedNoteModel();
+                sharedNote.setId(rs.getInt("id"));
+                sharedNote.setNoteId(rs.getInt("note_id"));
+                sharedNote.setOwnerId(rs.getInt("owner_id"));
+                sharedNote.setSharedWithUserId(rs.getInt("shared_with_user_id"));
+                sharedNote.setPermission(rs.getString("permission"));
+
+                Timestamp sharedAtTs = rs.getTimestamp("shared_at");
+                if (sharedAtTs != null) {
+                    sharedNote.setSharedAt(sharedAtTs.toLocalDateTime());
+                }
+
+                return sharedNote;
+            }
+        } catch (SQLException e) {
+            // silent
+        }
+        return null;
+    }
+
+    public boolean unshareNote(int noteId, int sharedWithUserId) {
+        String deleteQuery = "DELETE FROM shared_notes WHERE note_id = ? AND shared_with_user_id = ?";
+        try (Connection conn = DriverManager.getConnection(DB_URL);
+             PreparedStatement pstmt = conn.prepareStatement(deleteQuery)) {
+            pstmt.setInt(1, noteId);
+            pstmt.setInt(2, sharedWithUserId);
+            int affectedRows = pstmt.executeUpdate();
+            return affectedRows > 0;
+        } catch (SQLException e) {
+            // silent
+        }
+        return false;
+    }
+
+    public List<SharedNoteModel> getSharedUsersForNote(int noteId) {
+        List<SharedNoteModel> sharedUsers = new ArrayList<>();
+        String query = """
+            SELECT sn.id, sn.note_id, sn.owner_id, sn.shared_with_user_id, sn.permission, sn.shared_at,
+                   u.username as shared_with_username
+            FROM shared_notes sn
+            JOIN users u ON sn.shared_with_user_id = u.id
+            WHERE sn.note_id = ?
+            ORDER BY sn.shared_at DESC
+            """;
+
+        try (Connection conn = DriverManager.getConnection(DB_URL);
+             PreparedStatement pstmt = conn.prepareStatement(query)) {
+            pstmt.setInt(1, noteId);
+            ResultSet rs = pstmt.executeQuery();
+
+            while (rs.next()) {
+                SharedNoteModel sharedNote = new SharedNoteModel();
+                sharedNote.setId(rs.getInt("id"));
+                sharedNote.setNoteId(rs.getInt("note_id"));
+                sharedNote.setOwnerId(rs.getInt("owner_id"));
+                sharedNote.setSharedWithUserId(rs.getInt("shared_with_user_id"));
+                sharedNote.setPermission(rs.getString("permission"));
+                sharedNote.setSharedWithUsername(rs.getString("shared_with_username"));
+
+                Timestamp sharedAtTs = rs.getTimestamp("shared_at");
+                if (sharedAtTs != null) {
+                    sharedNote.setSharedAt(sharedAtTs.toLocalDateTime());
+                }
+
+                sharedUsers.add(sharedNote);
+            }
+        } catch (SQLException e) {
+            // silent
+        }
+        return sharedUsers;
     }
 }
