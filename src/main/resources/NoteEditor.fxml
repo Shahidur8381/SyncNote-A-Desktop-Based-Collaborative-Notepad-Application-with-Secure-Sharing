@@ -2,83 +2,126 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TextField?>
-<?import javafx.scene.control.ToolBar?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.web.HTMLEditor?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane xmlns="http://javafx.com/javafx/21.0.2" xmlns:fx="http://javafx.com/fxml/1" 
+<BorderPane xmlns="http://javafx.com/javafx/21.0.2" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.example._207103_project.NoteEditorController"
-            prefWidth="900.0" prefHeight="600.0" style="-fx-background-color: #f5f5f5;">
+            prefWidth="950.0" prefHeight="650.0" style="-fx-background-color: #fafbfc;">
 
     <top>
         <VBox>
-            <!-- Header -->
-            <HBox alignment="CENTER_LEFT" spacing="15" style="-fx-background-color: #2196F3; -fx-padding: 15;">
-                <Button fx:id="backBtn" text="← Back" onAction="#onBack" 
-                        style="-fx-background-color: white; -fx-text-fill: #2196F3; -fx-font-size: 14px; -fx-padding: 8 15; -fx-cursor: hand; -fx-background-radius: 5;">
-                    <font>
-                        <Font name="System Bold" size="14.0" />
-                    </font>
+            <!-- Header with Gradient -->
+            <HBox alignment="CENTER_LEFT" spacing="20"
+                  style="-fx-background-color: linear-gradient(to right, #667eea 0%, #764ba2 100%);
+                         -fx-padding: 20 25;
+                         -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 8, 0, 0, 3);">
+                <Button fx:id="backBtn" text="← Back" onAction="#onBack"
+                        style="-fx-background-color: rgba(255,255,255,0.2);
+                               -fx-text-fill: white;
+                               -fx-font-size: 14px;
+                               -fx-padding: 10 18;
+                               -fx-cursor: hand;
+                               -fx-background-radius: 25;
+                               -fx-border-color: rgba(255,255,255,0.3);
+                               -fx-border-width: 1;
+                               -fx-border-radius: 25;">
+                    <font><Font name="System Bold" size="14.0" /></font>
                 </Button>
-                
-                <Label text="Note Editor" textFill="white">
-                    <font>
-                        <Font name="System Bold" size="24.0" />
-                    </font>
-                </Label>
-                
+
+                <VBox spacing="2">
+                    <Label text="✏️ Note Editor" textFill="white">
+                        <font><Font name="System Bold" size="26.0" /></font>
+                    </Label>
+                    <Label text="Create and edit your notes" textFill="rgba(255,255,255,0.8)">
+                        <font><Font size="12.0" /></font>
+                    </Label>
+                </VBox>
+
                 <HBox HBox.hgrow="ALWAYS" />
-                
-                <Button fx:id="saveBtn" text="💾 Save" onAction="#onSave" 
-                        style="-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 10 20; -fx-cursor: hand; -fx-background-radius: 5;">
-                    <font>
-                        <Font name="System Bold" size="14.0" />
-                    </font>
+
+                <Button fx:id="saveBtn" text="💾 Save Note" onAction="#onSave"
+                        style="-fx-background-color: linear-gradient(to right, #11998e, #38ef7d);
+                               -fx-text-fill: white;
+                               -fx-font-size: 15px;
+                               -fx-padding: 12 28;
+                               -fx-cursor: hand;
+                               -fx-background-radius: 25;
+                               -fx-effect: dropshadow(gaussian, rgba(17,153,142,0.4), 8, 0, 0, 2);">
+                    <font><Font name="System Bold" size="15.0" /></font>
                 </Button>
             </HBox>
-            
 
-            <HBox spacing="10" style="-fx-padding: 15; -fx-background-color: white;">
-                <Label text="Title:" style="-fx-font-size: 16px; -fx-font-weight: bold;">
-                    <font>
-                        <Font name="System Bold" size="16.0" />
-                    </font>
-                </Label>
-                <TextField fx:id="titleField" promptText="Enter note title..." 
+            <!-- Title Input -->
+            <HBox spacing="12" alignment="CENTER_LEFT"
+                  style="-fx-padding: 20 30; -fx-background-color: white;">
+                <Label text="📝" style="-fx-font-size: 24px;"/>
+                <TextField fx:id="titleField" promptText="Give your note an amazing title..."
                           HBox.hgrow="ALWAYS"
-                          style="-fx-font-size: 16px; -fx-padding: 8; -fx-border-color: #ddd; -fx-border-radius: 5; -fx-background-radius: 5;"/>
+                          style="-fx-font-size: 18px;
+                                 -fx-padding: 14;
+                                 -fx-border-color: #e0e0e0;
+                                 -fx-border-width: 2;
+                                 -fx-border-radius: 10;
+                                 -fx-background-radius: 10;
+                                 -fx-background-color: #fafafa;
+                                 -fx-font-weight: bold;"/>
             </HBox>
         </VBox>
     </top>
-    
 
+    <!-- Content Editor -->
     <center>
-        <VBox spacing="5" style="-fx-padding: 15;">
-            <Label text="Content:" style="-fx-font-size: 14px; -fx-font-weight: bold;">
-                <font>
-                    <Font name="System Bold" size="14.0" />
-                </font>
-            </Label>
-            
+        <VBox spacing="10" style="-fx-padding: 0 30 20 30;">
+            <HBox alignment="CENTER_LEFT" spacing="10" style="-fx-padding: 10 0;">
+                <Label text="📄 Content"
+                       style="-fx-font-size: 14px;
+                              -fx-font-weight: bold;
+                              -fx-text-fill: #555;">
+                    <font><Font name="System Bold" size="14.0" /></font>
+                </Label>
+                <Label text="Format your note with rich text, colors, and styles"
+                       style="-fx-font-size: 11px;
+                              -fx-text-fill: #999;
+                              -fx-font-style: italic;"/>
+            </HBox>
+
             <HTMLEditor fx:id="contentEditor" VBox.vgrow="ALWAYS"
-                       htmlText="&lt;html&gt;&lt;body&gt;Start writing your note...&lt;/body&gt;&lt;/html&gt;"
-                       style="-fx-border-color: #ddd; -fx-border-radius: 5;"/>
+                       htmlText="&lt;html&gt;&lt;body style='font-family: Arial; font-size: 14px;'&gt;Start writing your amazing note here...&lt;/body&gt;&lt;/html&gt;"
+                       style="-fx-border-color: #e0e0e0;
+                              -fx-border-width: 2;
+                              -fx-border-radius: 12;
+                              -fx-background-radius: 12;
+                              -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.05), 6, 0, 0, 2);"/>
         </VBox>
     </center>
-    
 
+    <!-- Status Bar -->
     <bottom>
-        <HBox alignment="CENTER_LEFT" spacing="15" style="-fx-background-color: #eeeeee; -fx-padding: 10;">
-            <Label fx:id="statusLabel" text="Ready" style="-fx-font-size: 12px;"/>
+        <HBox alignment="CENTER_LEFT" spacing="15"
+              style="-fx-background-color: linear-gradient(to right, #f8f9fa, #e9ecef);
+                     -fx-padding: 12 25;
+                     -fx-border-color: #e0e0e0;
+                     -fx-border-width: 1 0 0 0;">
+            <Label text="💡" style="-fx-font-size: 14px;"/>
+            <Label fx:id="statusLabel" text="Ready"
+                   style="-fx-font-size: 12px;
+                          -fx-text-fill: #666;
+                          -fx-padding: 4 12;
+                          -fx-background-color: rgba(102,126,234,0.1);
+                          -fx-background-radius: 12;"/>
+
             <HBox HBox.hgrow="ALWAYS" />
-            <Label fx:id="lastSavedLabel" text="" style="-fx-font-size: 12px; -fx-text-fill: #666;"/>
+
+            <Label fx:id="lastSavedLabel" text=""
+                   style="-fx-font-size: 12px;
+                          -fx-text-fill: #888;"/>
         </HBox>
     </bottom>
-    
 </BorderPane>
+

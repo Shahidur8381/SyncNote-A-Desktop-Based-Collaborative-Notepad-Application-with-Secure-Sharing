@@ -12,70 +12,126 @@
 
 <BorderPane xmlns="http://javafx.com/javafx/21.0.2" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.example._207103_project.NoteViewerController"
-            prefWidth="900.0" prefHeight="600.0" style="-fx-background-color: #f5f5f5;">
+            prefWidth="950.0" prefHeight="650.0" style="-fx-background-color: #f8f9fa;">
 
     <top>
         <VBox>
-            <!-- Header -->
-            <HBox alignment="CENTER_LEFT" spacing="15" style="-fx-background-color: #2196F3; -fx-padding: 15;">
+            <!-- Header with Gradient -->
+            <HBox alignment="CENTER_LEFT" spacing="18"
+                  style="-fx-background-color: linear-gradient(to right, #667eea 0%, #764ba2 100%);
+                         -fx-padding: 20 25;
+                         -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 8, 0, 0, 3);">
                 <Button fx:id="backBtn" text="← Back" onAction="#onBack"
-                        style="-fx-background-color: white; -fx-text-fill: #2196F3; -fx-font-size: 14px; -fx-padding: 8 15; -fx-cursor: hand; -fx-background-radius: 5;">
-                    <font>
-                        <Font name="System Bold" size="14.0" />
-                    </font>
+                        style="-fx-background-color: rgba(255,255,255,0.2);
+                               -fx-text-fill: white;
+                               -fx-font-size: 14px;
+                               -fx-padding: 10 18;
+                               -fx-cursor: hand;
+                               -fx-background-radius: 25;
+                               -fx-border-color: rgba(255,255,255,0.3);
+                               -fx-border-width: 1;
+                               -fx-border-radius: 25;">
+                    <font><Font name="System Bold" size="14.0" /></font>
                 </Button>
 
-                <Label text="Note Preview" textFill="white">
-                    <font>
-                        <Font name="System Bold" size="24.0" />
-                    </font>
-                </Label>
+                <VBox spacing="2">
+                    <Label text="📖 Note Preview" textFill="white">
+                        <font><Font name="System Bold" size="26.0" /></font>
+                    </Label>
+                    <Label text="View and manage your note" textFill="rgba(255,255,255,0.8)">
+                        <font><Font size="12.0" /></font>
+                    </Label>
+                </VBox>
 
                 <HBox HBox.hgrow="ALWAYS" />
 
                 <Button fx:id="shareBtn" text="🔗 Share" onAction="#onShare"
-                        style="-fx-background-color: #2196F3; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 10 20; -fx-cursor: hand; -fx-background-radius: 5;">
-                    <font>
-                        <Font name="System Bold" size="14.0" />
-                    </font>
+                        style="-fx-background-color: #42a5f5;
+                               -fx-text-fill: white;
+                               -fx-font-size: 13px;
+                               -fx-padding: 11 20;
+                               -fx-cursor: hand;
+                               -fx-background-radius: 8;">
+                    <font><Font name="System Bold" size="13.0" /></font>
                 </Button>
 
                 <Button fx:id="editBtn" text="✏️ Edit" onAction="#onEdit"
-                        style="-fx-background-color: #FF9800; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 10 20; -fx-cursor: hand; -fx-background-radius: 5;">
-                    <font>
-                        <Font name="System Bold" size="14.0" />
-                    </font>
+                        style="-fx-background-color: #FF9800;
+                               -fx-text-fill: white;
+                               -fx-font-size: 13px;
+                               -fx-padding: 11 20;
+                               -fx-cursor: hand;
+                               -fx-background-radius: 8;">
+                    <font><Font name="System Bold" size="13.0" /></font>
                 </Button>
             </HBox>
 
-            <!-- Note Title -->
-            <VBox spacing="5" style="-fx-padding: 20; -fx-background-color: white;">
-                <Label fx:id="titleLabel" text="Note Title"
-                       style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #333;">
-                    <font>
-                        <Font name="System Bold" size="24.0" />
-                    </font>
-                </Label>
-                <Label fx:id="dateLabel" text="Created: "
-                       style="-fx-font-size: 12px; -fx-text-fill: #666;"/>
+            <!-- Note Title Card -->
+            <VBox spacing="10"
+                  style="-fx-padding: 25 30;
+                         -fx-background-color: white;
+                         -fx-border-color: #e0e0e0;
+                         -fx-border-width: 0 0 1 0;">
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <Label text="📝" style="-fx-font-size: 32px;"/>
+                    <Label fx:id="titleLabel" text="Note Title"
+                           style="-fx-font-size: 28px;
+                                  -fx-font-weight: bold;
+                                  -fx-text-fill: #2c3e50;">
+                        <font><Font name="System Bold" size="28.0" /></font>
+                    </Label>
+                </HBox>
+
+                <HBox spacing="15" alignment="CENTER_LEFT" style="-fx-padding: 5 0 0 45;">
+                    <Label text="📅" style="-fx-font-size: 14px;"/>
+                    <Label fx:id="dateLabel" text="Created: "
+                           style="-fx-font-size: 13px;
+                                  -fx-text-fill: #7f8c8d;
+                                  -fx-padding: 5 12;
+                                  -fx-background-color: #ecf0f1;
+                                  -fx-background-radius: 8;"/>
+                </HBox>
             </VBox>
         </VBox>
     </top>
 
     <center>
-        <ScrollPane fitToWidth="true" fitToHeight="true" style="-fx-background-color: white;">
-            <VBox style="-fx-padding: 20; -fx-background-color: white;">
-                <WebView fx:id="contentWebView" prefHeight="500.0"/>
-            </VBox>
-        </ScrollPane>
+        <VBox style="-fx-padding: 20 30 20 30;">
+            <ScrollPane fitToWidth="true" fitToHeight="true"
+                        VBox.vgrow="ALWAYS"
+                        style="-fx-background-color: white;
+                               -fx-border-color: #e0e0e0;
+                               -fx-border-width: 1;
+                               -fx-border-radius: 12;
+                               -fx-background-radius: 12;
+                               -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 10, 0, 0, 2);">
+                <VBox style="-fx-padding: 30; -fx-background-color: white;">
+                    <WebView fx:id="contentWebView" prefHeight="450.0"/>
+                </VBox>
+            </ScrollPane>
+        </VBox>
     </center>
 
     <bottom>
-        <HBox alignment="CENTER_LEFT" spacing="15" style="-fx-background-color: #eeeeee; -fx-padding: 10;">
-            <Label text="Read-only mode - Double-click to edit or use Edit button"
-                   style="-fx-font-size: 12px; -fx-text-fill: #666; -fx-font-style: italic;"/>
+        <HBox alignment="CENTER" spacing="20"
+              style="-fx-background-color: linear-gradient(to right, #f8f9fa, #e9ecef);
+                     -fx-padding: 14;
+                     -fx-border-color: #e0e0e0;
+                     -fx-border-width: 1 0 0 0;">
+            <Label text="💡 Tip: Click Edit to modify this note"
+                   style="-fx-font-size: 12px;
+                          -fx-text-fill: #888;
+                          -fx-font-style: italic;"/>
+
+            <HBox HBox.hgrow="ALWAYS"/>
+
+            <Label text="🔒 Read-only mode"
+                   style="-fx-font-size: 11px;
+                          -fx-text-fill: #999;
+                          -fx-padding: 4 10;
+                          -fx-background-color: rgba(0,0,0,0.05);
+                          -fx-background-radius: 10;"/>
         </HBox>
     </bottom>
-
 </BorderPane>
 

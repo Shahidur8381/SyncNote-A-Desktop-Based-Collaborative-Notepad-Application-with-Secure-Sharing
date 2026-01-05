@@ -9,9 +9,11 @@ public class HelloApplication extends Application {
     public void start(Stage stage) throws Exception {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/Login.fxml"));
         Parent root = loader.load();
-        Scene scene = new Scene(root, 500, 600);
+        Scene scene = new Scene(root);
         stage.setScene(scene);
-        stage.setTitle("SyncNote - Login");
+        stage.setTitle("SyncNote");
+        stage.setMinWidth(800);
+        stage.setMinHeight(600);
         stage.show();
     }
 

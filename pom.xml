@@ -147,10 +147,6 @@
                 <configuration>
                     <source>25</source>
                     <target>25</target>
-                    <compilerArgs>
-                        <arg>--add-reads</arg>
-                        <arg>com.example._207103_project=ALL-UNNAMED</arg>
-                    </compilerArgs>
                 </configuration>
             </plugin>
             <plugin>
@@ -170,10 +166,6 @@
                             <noManPages>true</noManPages>
                             <stripDebug>true</stripDebug>
                             <noHeaderFiles>true</noHeaderFiles>
-                            <options>
-                                <option>--add-reads</option>
-                                <option>com.example._207103_project=ALL-UNNAMED</option>
-                            </options>
                         </configuration>
                     </execution>
                 </executions>
