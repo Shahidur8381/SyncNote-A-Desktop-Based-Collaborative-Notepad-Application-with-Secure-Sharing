@@ -5,38 +5,49 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.shape.Rectangle?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.image.Image?>
 
 <StackPane xmlns="http://javafx.com/javafx/21.0.2" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.example._207103_project.LoginController"
-      style="-fx-background-color: linear-gradient(to bottom right, #667eea 0%, #764ba2 100%);">
+      style="-fx-background-color: linear-gradient(to bottom right, #667eea 0%, #764ba2 100%);"
+      stylesheets="@styles.css">
 
-    <VBox alignment="CENTER" spacing="20" style="-fx-padding: 40 60;"
-          maxWidth="450">
-        <!-- Login Card -->
-        <VBox fx:id="loginForm" alignment="CENTER" spacing="15"
-              style="-fx-background-color: white;
-                     -fx-padding: 45 40;
-                     -fx-background-radius: 20;
-                     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 20, 0, 0, 5);">
+    <ScrollPane fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER" vbarPolicy="NEVER"
+                styleClass="scroll-pane"
+                style="-fx-background-color: transparent; -fx-background: transparent;"
+                pannable="true">
+        <VBox alignment="CENTER" spacing="20" style="-fx-padding: 40 20;"
+              minHeight="600">
+            <!-- Login Card -->
+            <VBox fx:id="loginForm" alignment="CENTER" spacing="15"
+                  style="-fx-background-color: white;
+                         -fx-padding: 45 40;
+                         -fx-background-radius: 20;
+                         -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 20, 0, 0, 5);"
+                  maxWidth="450" minWidth="380">
 
-            <!-- Logo/Title -->
-            <VBox alignment="CENTER" spacing="8">
-                <Label text="✨" style="-fx-font-size: 48px;"/>
-                <Label text="SyncNote"
-                       style="-fx-text-fill: transparent;
-                              -fx-background-color: linear-gradient(to right, #667eea, #764ba2);
-                              -fx-background-clip: text;
-                              -fx-font-weight: bold;">
-                    <font><Font size="42.0" /></font>
-                </Label>
-                <Label text="Welcome back! Login to continue"
-                       style="-fx-text-fill: #888; -fx-font-size: 13px;"/>
-            </VBox>
+                <!-- Logo/Title -->
+                <VBox alignment="CENTER" spacing="12">
+                    <ImageView fitWidth="80" fitHeight="80" preserveRatio="true">
+                        <Image url="@logo.png"/>
+                    </ImageView>
+                    <Label text="SyncNote"
+                           style="-fx-text-fill: transparent;
+                                  -fx-background-color: linear-gradient(to right, #667eea, #764ba2);
+                                  -fx-background-clip: text;
+                                  -fx-font-weight: bold;">
+                        <font><Font size="42.0" /></font>
+                    </Label>
+                    <Label text="Welcome back! Login to continue"
+                           style="-fx-text-fill: #888; -fx-font-size: 13px;"/>
+                </VBox>
 
             <!-- Login Form -->
             <VBox spacing="18" style="-fx-padding: 25 0 10 0;">
@@ -113,6 +124,7 @@
         <!-- Footer -->
         <Label text="© 2026 SyncNote - Secure Note Management"
                style="-fx-text-fill: rgba(255,255,255,0.8); -fx-font-size: 11px;"/>
-    </VBox>
+        </VBox>
+    </ScrollPane>
 </StackPane>
 

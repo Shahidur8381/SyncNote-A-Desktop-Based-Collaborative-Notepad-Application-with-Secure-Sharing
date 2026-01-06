@@ -1,0 +1,55 @@
+/* Hide ScrollPane scrollbars but keep scroll functionality */
+.scroll-pane {
+    -fx-background-color: transparent;
+}
+
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+.scroll-pane > .scroll-bar:vertical {
+    -fx-pref-width: 0;
+    -fx-opacity: 0;
+}
+
+.scroll-pane > .scroll-bar:horizontal {
+    -fx-pref-height: 0;
+    -fx-opacity: 0;
+}
+
+.scroll-pane:focused {
+    -fx-background-color: transparent;
+}
+
+/* Smooth focus effects for input fields */
+.text-field:focused,
+.password-field:focused {
+    -fx-border-color: #667eea !important;
+    -fx-border-width: 2;
+    -fx-effect: dropshadow(gaussian, rgba(102,126,234,0.3), 8, 0, 0, 0);
+}
+
+/* Combo box focus */
+.combo-box:focused {
+    -fx-border-color: #11998e !important;
+    -fx-border-width: 2;
+}
+
+/* Button hover effects */
+.button:hover {
+    -fx-opacity: 0.9;
+    -fx-scale-x: 1.02;
+    -fx-scale-y: 1.02;
+}
+
+.button:pressed {
+    -fx-opacity: 0.8;
+    -fx-scale-x: 0.98;
+    -fx-scale-y: 0.98;
+}
+
+/* Smooth transitions */
+* {
+    -fx-transition: all 0.3s ease;
+}
+
