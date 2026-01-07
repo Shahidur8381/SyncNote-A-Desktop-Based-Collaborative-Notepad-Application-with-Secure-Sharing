@@ -10,6 +10,9 @@ import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
 import javafx.stage.Stage;
 import javafx.scene.Node;
+import javafx.scene.layout.GridPane;
+import javafx.geometry.Insets;
+
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
@@ -56,7 +59,8 @@ public class HomePageController {
                                    note.getContent();
                     DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMM dd, yyyy HH:mm");
                     String dateStr = note.getUpdatedAt().format(formatter);
-                    setText(title + "\n" + preview + "\n" + dateStr);
+                    String updatedBy = note.getLastUpdatedByUsername() != null ? "Last updated by " + note.getLastUpdatedByUsername() : "";
+                    setText(title + "\n" + preview + "\n" + dateStr + (updatedBy.isEmpty() ? "" : " | " + updatedBy));
                     setStyle("-fx-padding: 10; -fx-border-color: #e0e0e0; -fx-border-width: 0 0 1 0;");
                 }
             }
@@ -138,12 +142,76 @@ public class HomePageController {
             NotificationManager.showInfo("No Note Selected", "Please select a note to share.");
             return;
         }
-        // Logic to share note
+
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.setTitle("Share Note");
+        dialog.setHeaderText("Share '" + selectedNote.getTitle() + "'");
+
+        ButtonType shareBtn = new ButtonType("Share", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(shareBtn, ButtonType.CANCEL);
+
+        GridPane grid = new GridPane();
+        grid.setHgap(10);
+        grid.setVgap(10);
+        grid.setPadding(new Insets(10));
+
+        TextField usernameField = new TextField();
+        usernameField.setPromptText("Username");
+        ComboBox<String> permissionBox = new ComboBox<>();
+        permissionBox.getItems().addAll("view", "edit");
+        permissionBox.setValue("view");
+
+        grid.add(new Label("Username:"), 0, 0);
+        grid.add(usernameField, 1, 0);
+        grid.add(new Label("Permission:"), 0, 1);
+        grid.add(permissionBox, 1, 1);
+
+        dialog.getDialogPane().setContent(grid);
+        usernameField.requestFocus();
+
+        dialog.showAndWait().ifPresent(result -> {
+            if (result == shareBtn) {
+                String username = usernameField.getText().trim();
+                String permission = permissionBox.getValue();
+
+                if (username.isEmpty()) {
+                    NotificationManager.showInfo("Missing username", "Please enter a username.");
+                    return;
+                }
+
+                UserModel target = dbManager.getUserByUsername(username);
+                if (target == null) {
+                    NotificationManager.showError("User not found", "No user named '" + username + "'.");
+                    return;
+                }
+
+                if (target.getId() == sessionManager.getCurrentUserId()) {
+                    NotificationManager.showInfo("Cannot share", "You cannot share a note with yourself.");
+                    return;
+                }
+
+                boolean shared = dbManager.shareNote(selectedNote.getId(), target.getId(), permission);
+                if (shared) {
+                    NotificationManager.showSuccess("Shared", "Note shared with " + username + " as " + permission + ".");
+                } else {
+                    NotificationManager.showError("Failed", "Could not share the note. Please try again.");
+                }
+            }
+        });
     }
 
     @FXML
     private void onSharedWithMe(ActionEvent event) {
-        // Logic to show shared notes
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/NoteViewer.fxml"));
+            Parent root = loader.load();
+            NoteViewerController controller = loader.getController();
+            controller.showSharedNotesList();
+            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+            stage.getScene().setRoot(root);
+        } catch (Exception e) {
+            NotificationManager.showError("Error", "Failed to open shared notes: " + e.getMessage());
+        }
     }
 
     @FXML

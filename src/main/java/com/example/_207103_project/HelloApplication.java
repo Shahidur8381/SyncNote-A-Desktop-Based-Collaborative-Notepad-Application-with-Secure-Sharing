@@ -12,8 +12,8 @@ public class HelloApplication extends Application {
         Scene scene = new Scene(root);
         stage.setScene(scene);
         stage.setTitle("SyncNote");
-        stage.setMinWidth(800);
-        stage.setMinHeight(600);
+        stage.setWidth(500);
+        stage.setHeight(650);
         stage.show();
     }
 

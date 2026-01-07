@@ -1,27 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.ListView?>
-<?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
-<?import javafx.scene.shape.Rectangle?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+<?import javafx.scene.text.*?>
 
-<BorderPane xmlns="http://javafx.com/javafx/21.0.2" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.example._207103_project.HomePageController"
-            prefWidth="950.0" prefHeight="650.0" style="-fx-background-color: #f8f9fa;">
+<BorderPane prefHeight="650.0" prefWidth="950.0" style="-fx-background-color: #f8f9fa;" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example._207103_project.HomePageController">
 
     <!-- Top Header with Gradient -->
     <top>
         <VBox>
             <!-- Main Header Bar -->
-            <HBox alignment="CENTER_LEFT" spacing="25"
-                  style="-fx-background-color: linear-gradient(to right, #667eea 0%, #764ba2 100%);
-                         -fx-padding: 25 30;
-                         -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 8, 0, 0, 3);">
+            <HBox alignment="CENTER_LEFT" spacing="25" style="-fx-background-color: linear-gradient(to right, #667eea 0%, #764ba2 100%);                          -fx-padding: 25 30;                          -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 8, 0, 0, 3);">
+            <ImageView fitHeight="65.0" fitWidth="65.0" pickOnBounds="true" preserveRatio="true">
+                <image>
+                    <Image url="@logo.png" />
+                </image>
+            </ImageView>
                 <VBox spacing="2">
                     <Label text="✨ SyncNote" textFill="white">
                         <font><Font name="System Bold" size="32.0" /></font>
@@ -31,85 +27,39 @@
                     </Label>
                 </VBox>
 
-                <HBox HBox.hgrow="ALWAYS"/>
+                <HBox HBox.hgrow="ALWAYS" />
 
-                <Label fx:id="welcomeLabel" text="" textFill="white"
-                       style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
-                <Button fx:id="logoutBtn" text="🚪 Logout" onAction="#onLogout"
-                       style="-fx-background-color: rgba(255,255,255,0.2);
-                              -fx-text-fill: white;
-                              -fx-font-size: 14px;
-                              -fx-padding: 10 20;
-                              -fx-cursor: hand;
-                              -fx-background-radius: 25;
-                              -fx-border-color: rgba(255,255,255,0.3);
-                              -fx-border-width: 1;
-                              -fx-border-radius: 25;">
+                <Label fx:id="welcomeLabel" style="-fx-font-size: 15px; -fx-font-weight: bold;" text="" textFill="white" />
+                <Button fx:id="logoutBtn" onAction="#onLogout" style="-fx-background-color: rgba(255,255,255,0.2);                               -fx-text-fill: white;                               -fx-font-size: 14px;                               -fx-padding: 10 20;                               -fx-cursor: hand;                               -fx-background-radius: 25;                               -fx-border-color: rgba(255,255,255,0.3);                               -fx-border-width: 1;                               -fx-border-radius: 25;" text="Logout">
                     <font><Font name="System Bold" size="14.0" /></font>
                 </Button>
             </HBox>
 
             <!-- Action Buttons Bar -->
-            <HBox alignment="CENTER_LEFT" spacing="12"
-                  style="-fx-background-color: white;
-                         -fx-padding: 18 30;
-                         -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.05), 3, 0, 0, 2);">
-                <Label text="📝 My Notes" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #333;" />
+            <HBox alignment="CENTER_LEFT" spacing="12" style="-fx-background-color: white;                          -fx-padding: 18 30;                          -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.05), 3, 0, 0, 2);">
+                <Label style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #333;" text="📝 My Notes" />
 
-                <HBox HBox.hgrow="ALWAYS"/>
+                <HBox HBox.hgrow="ALWAYS" />
 
-                <Button fx:id="newNoteBtn" text="✏️ New Note" onAction="#onNewNote"
-                        style="-fx-background-color: linear-gradient(to right, #11998e, #38ef7d);
-                               -fx-text-fill: white;
-                               -fx-font-size: 13px;
-                               -fx-padding: 11 22;
-                               -fx-cursor: hand;
-                               -fx-background-radius: 8;
-                               -fx-effect: dropshadow(gaussian, rgba(17,153,142,0.3), 6, 0, 0, 2);"
-                        onMouseEntered="#onNewNoteBtnHover"
-                        onMouseExited="#onNewNoteBtnExit">
+                <Button fx:id="newNoteBtn" onAction="#onNewNote" onMouseEntered="#onNewNoteBtnHover" onMouseExited="#onNewNoteBtnExit" style="-fx-background-color: linear-gradient(to right, #11998e, #38ef7d);                                -fx-text-fill: white;                                -fx-font-size: 13px;                                -fx-padding: 11 22;                                -fx-cursor: hand;                                -fx-background-radius: 8;                                -fx-effect: dropshadow(gaussian, rgba(17,153,142,0.3), 6, 0, 0, 2);" text="New Note">
                     <font><Font name="System Bold" size="13.0" /></font>
                 </Button>
 
-                <Button fx:id="editNoteBtn" text="✏️ Edit" onAction="#onEditNote"
-                        style="-fx-background-color: #FF9800;
-                               -fx-text-fill: white;
-                               -fx-font-size: 13px;
-                               -fx-padding: 11 20;
-                               -fx-cursor: hand;
-                               -fx-background-radius: 8;">
+                <Button fx:id="editNoteBtn" onAction="#onEditNote" style="-fx-background-color: #FF9800;                                -fx-text-fill: white;                                -fx-font-size: 13px;                                -fx-padding: 11 20;                                -fx-cursor: hand;                                -fx-background-radius: 8;" text="Edit">
                     <font><Font name="System Bold" size="13.0" /></font>
                 </Button>
 
-                <Button fx:id="deleteNoteBtn" text="🗑️ Delete" onAction="#onDeleteNote"
-                        style="-fx-background-color: #ef5350;
-                               -fx-text-fill: white;
-                               -fx-font-size: 13px;
-                               -fx-padding: 11 20;
-                               -fx-cursor: hand;
-                               -fx-background-radius: 8;">
+                <Button fx:id="deleteNoteBtn" onAction="#onDeleteNote" style="-fx-background-color: #ef5350;                                -fx-text-fill: white;                                -fx-font-size: 13px;                                -fx-padding: 11 20;                                -fx-cursor: hand;                                -fx-background-radius: 8;" text="Delete">
                     <font><Font name="System Bold" size="13.0" /></font>
                 </Button>
 
-                <Rectangle width="2" height="30" style="-fx-fill: #e0e0e0;"/>
+                <Rectangle height="30" style="-fx-fill: #e0e0e0;" width="2" />
 
-                <Button fx:id="shareNoteBtn" text="🔗 Share" onAction="#onShareNote"
-                        style="-fx-background-color: #42a5f5;
-                               -fx-text-fill: white;
-                               -fx-font-size: 13px;
-                               -fx-padding: 11 20;
-                               -fx-cursor: hand;
-                               -fx-background-radius: 8;">
+                <Button fx:id="shareNoteBtn" onAction="#onShareNote" style="-fx-background-color: #42a5f5;                                -fx-text-fill: white;                                -fx-font-size: 13px;                                -fx-padding: 11 20;                                -fx-cursor: hand;                                -fx-background-radius: 8;" text="Share">
                     <font><Font name="System Bold" size="13.0" /></font>
                 </Button>
 
-                <Button fx:id="sharedWithMeBtn" text="👥 Shared" onAction="#onSharedWithMe"
-                        style="-fx-background-color: #ab47bc;
-                               -fx-text-fill: white;
-                               -fx-font-size: 13px;
-                               -fx-padding: 11 20;
-                               -fx-cursor: hand;
-                               -fx-background-radius: 8;">
+                <Button fx:id="sharedWithMeBtn" onAction="#onSharedWithMe" style="-fx-background-color: #ab47bc;                                -fx-text-fill: white;                                -fx-font-size: 13px;                                -fx-padding: 11 20;                                -fx-cursor: hand;                                -fx-background-radius: 8;" text="Shared">
                     <font><Font name="System Bold" size="13.0" /></font>
                 </Button>
             </HBox>
@@ -119,40 +69,19 @@
     <!-- Notes List -->
     <center>
         <VBox spacing="0" style="-fx-padding: 20 30 20 30;">
-            <ListView fx:id="notesListView" VBox.vgrow="ALWAYS"
-                      style="-fx-background-color: white;
-                             -fx-border-color: #e0e0e0;
-                             -fx-border-width: 1;
-                             -fx-border-radius: 12;
-                             -fx-background-radius: 12;
-                             -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 10, 0, 0, 2);"/>
+            <ListView fx:id="notesListView" style="-fx-background-color: white;                              -fx-border-color: #e0e0e0;                              -fx-border-width: 1;                              -fx-border-radius: 12;                              -fx-background-radius: 12;                              -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 10, 0, 0, 2);" VBox.vgrow="ALWAYS" />
         </VBox>
     </center>
 
     <!-- Bottom Status Bar -->
     <bottom>
-        <HBox alignment="CENTER" spacing="8"
-              style="-fx-background-color: linear-gradient(to right, #f5f5f5, #e8e8e8);
-                     -fx-padding: 14;
-                     -fx-border-color: #e0e0e0;
-                     -fx-border-width: 1 0 0 0;">
-            <Label text="📊 Total Notes: "
-                   style="-fx-font-size: 13px; -fx-text-fill: #666;"/>
-            <Label fx:id="totalNotesLabel" text="0"
-                   style="-fx-font-size: 14px;
-                          -fx-font-weight: bold;
-                          -fx-text-fill: #667eea;
-                          -fx-padding: 3 10;
-                          -fx-background-color: rgba(102,126,234,0.1);
-                          -fx-background-radius: 12;"/>
+        <HBox alignment="CENTER" spacing="8" style="-fx-background-color: linear-gradient(to right, #f5f5f5, #e8e8e8);                      -fx-padding: 14;                      -fx-border-color: #e0e0e0;                      -fx-border-width: 1 0 0 0;">
+            <Label style="-fx-font-size: 13px; -fx-text-fill: #666;" text="Total Notes: " />
+            <Label fx:id="totalNotesLabel" style="-fx-font-size: 14px;                           -fx-font-weight: bold;                           -fx-text-fill: #667eea;                           -fx-padding: 3 10;                           -fx-background-color: rgba(102,126,234,0.1);                           -fx-background-radius: 12;" text="0" />
 
-            <HBox HBox.hgrow="ALWAYS"/>
+            <HBox HBox.hgrow="ALWAYS" />
 
-            <Label text="💡 Tip: Double-click a note to preview"
-                   style="-fx-font-size: 11px;
-                          -fx-text-fill: #999;
-                          -fx-font-style: italic;"/>
+            <Label style="-fx-font-size: 11px;                           -fx-text-fill: #999;                           -fx-font-style: italic;" text="Tip: Double-click a note to preview" />
         </HBox>
     </bottom>
 </BorderPane>
-

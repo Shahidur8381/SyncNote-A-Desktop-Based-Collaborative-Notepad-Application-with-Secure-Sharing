@@ -437,5 +437,10 @@ public class NoteViewerController {
         alert.setContentText(content);
         alert.showAndWait();
     }
+
+    public void showSharedNotesList() {
+        // TODO: implement shared notes view navigation. Currently just shows a message.
+        NotificationManager.showInfo("Shared Notes", "Shared notes list not implemented in viewer.");
+    }
 }
 
