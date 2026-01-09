@@ -35,7 +35,7 @@
                 </Button>
 
                 <VBox spacing="2">
-                    <Label text="📖 Note Preview" textFill="white">
+                    <Label text="Note Preview" textFill="white">
                         <font><Font name="System Bold" size="26.0" /></font>
                     </Label>
                     <Label text="View and manage your note" textFill="rgba(255,255,255,0.8)">
@@ -45,7 +45,17 @@
 
                 <HBox HBox.hgrow="ALWAYS" />
 
-                <Button fx:id="shareBtn" text="🔗 Share" onAction="#onShare"
+                <Button fx:id="manageAccessBtn" text="Manage Access" onAction="#onManageAccess"
+                        style="-fx-background-color: #9c27b0;
+                               -fx-text-fill: white;
+                               -fx-font-size: 13px;
+                               -fx-padding: 11 20;
+                               -fx-cursor: hand;
+                               -fx-background-radius: 8;">
+                    <font><Font name="System Bold" size="13.0" /></font>
+                </Button>
+
+                <Button fx:id="shareBtn" text="Share" onAction="#onShare"
                         style="-fx-background-color: #42a5f5;
                                -fx-text-fill: white;
                                -fx-font-size: 13px;
@@ -55,7 +65,7 @@
                     <font><Font name="System Bold" size="13.0" /></font>
                 </Button>
 
-                <Button fx:id="editBtn" text="✏️ Edit" onAction="#onEdit"
+                <Button fx:id="editBtn" text="Edit" onAction="#onEdit"
                         style="-fx-background-color: #FF9800;
                                -fx-text-fill: white;
                                -fx-font-size: 13px;
@@ -73,7 +83,7 @@
                          -fx-border-color: #e0e0e0;
                          -fx-border-width: 0 0 1 0;">
                 <HBox alignment="CENTER_LEFT" spacing="12">
-                    <Label text="📝" style="-fx-font-size: 32px;"/>
+                    <Label text="" style="-fx-font-size: 32px;"/>
                     <Label fx:id="titleLabel" text="Note Title"
                            style="-fx-font-size: 28px;
                                   -fx-font-weight: bold;
@@ -83,7 +93,7 @@
                 </HBox>
 
                 <HBox spacing="15" alignment="CENTER_LEFT" style="-fx-padding: 5 0 0 45;">
-                    <Label text="📅" style="-fx-font-size: 14px;"/>
+                    <Label text="" style="-fx-font-size: 14px;"/>
                     <Label fx:id="dateLabel" text="Created: "
                            style="-fx-font-size: 13px;
                                   -fx-text-fill: #7f8c8d;
@@ -118,14 +128,14 @@
                      -fx-padding: 14;
                      -fx-border-color: #e0e0e0;
                      -fx-border-width: 1 0 0 0;">
-            <Label text="💡 Tip: Click Edit to modify this note"
+            <Label text="Tip: Click Edit to modify this note"
                    style="-fx-font-size: 12px;
                           -fx-text-fill: #888;
                           -fx-font-style: italic;"/>
 
             <HBox HBox.hgrow="ALWAYS"/>
 
-            <Label text="🔒 Read-only mode"
+            <Label text="Read-only mode"
                    style="-fx-font-size: 11px;
                           -fx-text-fill: #999;
                           -fx-padding: 4 10;

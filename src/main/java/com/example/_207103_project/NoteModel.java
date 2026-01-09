@@ -12,6 +12,12 @@ public class NoteModel {
     private LocalDateTime updatedAt;
     private int lastUpdatedBy;
     private String lastUpdatedByUsername;
+    
+    // New fields for enhanced features
+    private boolean isPinned;
+    private String colorLabel;  // Color hex code for visual identification
+    private String category;    // Category/folder name
+    private boolean isCached;   // For offline support tracking
 
     public NoteModel() {
         this.title = "";
@@ -19,6 +25,10 @@ public class NoteModel {
         this.htmlContent = "";
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
+        this.isPinned = false;
+        this.colorLabel = "#FFFFFF";  // Default white
+        this.category = "General";    // Default category
+        this.isCached = false;
     }
 
     public NoteModel(String title, String content) {
@@ -27,6 +37,10 @@ public class NoteModel {
         this.htmlContent = "";
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
+        this.isPinned = false;
+        this.colorLabel = "#FFFFFF";
+        this.category = "General";
+        this.isCached = false;
     }
 
     // Getters and Setters
@@ -102,6 +116,39 @@ public class NoteModel {
 
     public void setLastUpdatedByUsername(String lastUpdatedByUsername) {
         this.lastUpdatedByUsername = lastUpdatedByUsername;
+    }
+
+    // New getters and setters for enhanced features
+    public boolean isPinned() {
+        return isPinned;
+    }
+
+    public void setPinned(boolean pinned) {
+        isPinned = pinned;
+    }
+
+    public String getColorLabel() {
+        return colorLabel;
+    }
+
+    public void setColorLabel(String colorLabel) {
+        this.colorLabel = colorLabel;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
+    }
+
+    public boolean isCached() {
+        return isCached;
+    }
+
+    public void setCached(boolean cached) {
+        isCached = cached;
     }
 
     @Override
